@@ -72,9 +72,11 @@ SCOPE = ["https://graph.microsoft.com/.default"]
 # An inbound reference carrying it is provably an answer to one of our own mails.
 OWN_ID_DOMAIN = "kontakt.aarhus.dk"
 
-# The case token KontAKT already puts in every outgoing subject. The canonical
-# form is written by app/cases/sanitize.add_case_tag and looks like "[KontAKT #35]"
-# - keep the two in step, or the visible fallback silently stops working.
+# The OLD, sequential case token ("[KontAKT #35]"), still found in threads from
+# before 2026-11-23. KontAKT now sends the case's random number on its own
+# ("[K7M-4QR]", app/sagsnummer.py), and KontAKT reads that from the subject this
+# robot posts along - so a new form never needs this file to change. Only the
+# old numeric token is read here.
 #
 # Read loosely on purpose. This token exists precisely FOR the cases where the
 # invisible machinery failed: an old client that dropped the headers, someone who
@@ -382,7 +384,7 @@ class Mailbox:
             # subject, so overwriting it puts the reply in a new thread - which
             # is the one thing this whole path exists to avoid. The subject
             # createReply chose is "RE: <the original>", and since every mail we
-            # send carries [KontAKT #35], the tag is already in it.
+            # send carries the case's tag ([K7M-4QR]), the tag is already in it.
             patch = {k: v for k, v in message.items()
                      if k in ("body", "toRecipients", "ccRecipients")}
             patched = self._call("PATCH", self._user(f"/messages/{draft['id']}"),
@@ -638,7 +640,8 @@ def classify(msg: dict, mailbox: str = "") -> Match:
 
       ignorer     a machine wrote it - drop it without a word (see should_ignore)
       reference   it answers a mail; the ids go to KontAKT to be looked up
-      emne        [KontAKT #35] in the subject
+      emne        the old [KontAKT #35] in the subject (KontAKT itself reads the
+                  new [K7M-4QR] from the subject, whatever the strategy here)
       samtale     same Exchange conversation as something we have seen
       afvis       a human, but nothing ties it to a case
 
