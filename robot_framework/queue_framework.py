@@ -69,7 +69,9 @@ def main():
     orchestrator_connection = OrchestratorConnection.create_connection_from_args()
     sys.excepthook = log_exception(orchestrator_connection)
 
-    orchestrator_connection.log_trace("Robot Framework started.")
+    # Udkommenteret 2026-11-26: robotten kører ofte, og OO's log skal kun have fejl
+    # og nye mails. Slå linjen til igen, når der skal fejlsøges.
+    # orchestrator_connection.log_trace("Robot Framework started.")
     initialize.initialize(orchestrator_connection)
 
     queue_element = None
@@ -93,7 +95,7 @@ def main():
             # other. Safe to repeat: every mail that was filed has been moved out
             # of the inbox, and KontAKT recognises one it has already stored.
             if _poll_requested(orchestrator_connection):
-                orchestrator_connection.log_info("Læser fællespostkassen (fra triggerens argument).")
+                # orchestrator_connection.log_info("Læser fællespostkassen (fra triggerens argument).")
                 process.process(orchestrator_connection, _TriggerElement(POLL), client)
 
             # Queue loop
@@ -102,7 +104,7 @@ def main():
                 queue_element = orchestrator_connection.get_next_queue_element(config.QUEUE_NAME)
 
                 if not queue_element:
-                    orchestrator_connection.log_info("Queue empty.")
+                    # orchestrator_connection.log_info("Queue empty.")
                     break  # Break queue loop
 
                 try:
@@ -117,7 +119,7 @@ def main():
                             # Deleted in KontAKT while this element waited. DONE,
                             # not FAILED — retrying can't bring it back, and this
                             # is not something an operator needs to look at.
-                            orchestrator_connection.log_info(f"Skipping queue element: {exc}")
+                            # orchestrator_connection.log_info(f"Skipping queue element: {exc}")
                             break
                         except BusinessError:
                             raise

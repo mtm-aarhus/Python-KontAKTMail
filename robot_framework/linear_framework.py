@@ -19,7 +19,9 @@ def main():
     orchestrator_connection = OrchestratorConnection.create_connection_from_args()
     sys.excepthook = log_exception(orchestrator_connection)
 
-    orchestrator_connection.log_trace("Robot Framework started.")
+    # Udkommenteret 2026-11-26: robotten kører ofte, og OO's log skal kun have fejl
+    # og nye mails. Slå linjen til igen, når der skal fejlsøges.
+    # orchestrator_connection.log_trace("Robot Framework started.")
     initialize.initialize(orchestrator_connection)
 
     error_count = 0

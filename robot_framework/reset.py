@@ -17,7 +17,9 @@ from robot_framework import process
 
 def reset(orchestrator_connection: OrchestratorConnection) -> process.Client:
     """Reset the state of the computer so the robot can work with a clean slate."""
-    orchestrator_connection.log_trace("Resetting.")
+    # Udkommenteret 2026-11-26: robotten kører ofte, og OO's log skal kun have fejl
+    # og nye mails. Slå linjen til igen, når der skal fejlsøges.
+    # orchestrator_connection.log_trace("Resetting.")
     clean_up(orchestrator_connection)
     close_all(orchestrator_connection)
     return open_all(orchestrator_connection)
@@ -32,12 +34,12 @@ def clean_up(orchestrator_connection: OrchestratorConnection) -> None:
     temporary files to remove - and no copies of an applicant's documents left on
     a robot machine.
     """
-    orchestrator_connection.log_trace("Cleaning up.")
+    # orchestrator_connection.log_trace("Cleaning up.")
 
 
 def open_all(orchestrator_connection: OrchestratorConnection) -> process.Client:
     """Open the connections this robot needs, once per run."""
-    orchestrator_connection.log_trace("Opening applications.")
+    # orchestrator_connection.log_trace("Opening applications.")
     return process.create_client(orchestrator_connection)
 
 
@@ -47,7 +49,7 @@ def close_all(orchestrator_connection: OrchestratorConnection) -> None:
     The sessions are plain HTTP and are garbage collected with the client; there is
     no application to shut down and no window to close.
     """
-    orchestrator_connection.log_trace("Closing applications.")
+    # orchestrator_connection.log_trace("Closing applications.")
 
 
 def kill_all(orchestrator_connection: OrchestratorConnection) -> None:
@@ -58,4 +60,4 @@ def kill_all(orchestrator_connection: OrchestratorConnection) -> None:
     final teardown, and a missing name there fails the whole run AFTER the work is
     done, which reads as a broken robot when nothing broke.
     """
-    orchestrator_connection.log_trace("Killing all applications.")
+    # orchestrator_connection.log_trace("Killing all applications.")

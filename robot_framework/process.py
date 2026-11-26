@@ -57,8 +57,11 @@ class Client:
         self.kontakt_base = api.username.rstrip("/")
         self.kontakt = requests.Session()
         self.kontakt.headers.update({"X-API-Key": api.password})
-        self.box = Mailbox(Config.from_orchestrator(oc, config.MAILBOX),
-                           log=oc.log_trace)
+        # Udkommenteret 2026-11-26: robotten kører ofte, og OO's log skal kun have fejl
+        # og nye mails. Slå linjen til igen, når der skal fejlsøges.
+        self.box = Mailbox(Config.from_orchestrator(oc, config.MAILBOX))
+        # self.box = Mailbox(Config.from_orchestrator(oc, config.MAILBOX),
+        #                    log=oc.log_trace)
 
 
 def create_client(oc: OrchestratorConnection) -> Client:
@@ -121,15 +124,15 @@ def _send_one(oc, client: Client, payload: dict) -> None:
         item = _post(client, f"{path}/claim", {})
     except requests.HTTPError as exc:
         if exc.response is not None and exc.response.status_code == 404:
-            oc.log_info(f"Mail {email_id} findes ikke længere - beskeden er slettet")
+            # oc.log_info(f"Mail {email_id} findes ikke længere - beskeden er slettet")
             return
         raise
 
     if item.get("already_sent"):
-        oc.log_info(f"Mail {email_id} er allerede sendt - springer over")
+        # oc.log_info(f"Mail {email_id} er allerede sendt - springer over")
         return
     if item.get("skip"):
-        oc.log_info(f"Mail {email_id}: {item.get('reason')} - springer over")
+        # oc.log_info(f"Mail {email_id}: {item.get('reason')} - springer over")
         return
 
     attachments = []
@@ -149,8 +152,8 @@ def _send_one(oc, client: Client, payload: dict) -> None:
                             "content_id": att.get("content_id"),
                             "is_inline": att.get("is_inline")})
 
-    oc.log_info(f"Sender mail {email_id} til {item.get('to')} "
-                f"({len(attachments)} vedhæftninger)")
+    # oc.log_info(f"Sender mail {email_id} til {item.get('to')} "
+    #             f"({len(attachments)} vedhæftninger)")
     try:
         message_id = client.box.send(
             to=item["to"], cc=item.get("cc"),
@@ -169,7 +172,7 @@ def _send_one(oc, client: Client, payload: dict) -> None:
         raise
 
     _post(client, f"{path}/sent", {"ok": True, "message_id": message_id})
-    oc.log_info(f"Mail {email_id} sendt, Message-ID {message_id}")
+    # oc.log_info(f"Mail {email_id} sendt, Message-ID {message_id}")
 
 
 # ----- indgående -------------------------------------------------------------
@@ -196,7 +199,7 @@ def _poll(oc, client: Client) -> None:
     ignored = box.ensure_folder(config.FOLDER_IGNORED)
 
     messages = box.messages(folder="Inbox", top=config.POLL_BATCH)
-    oc.log_info(f"{len(messages)} mails i indbakken")
+    # oc.log_info(f"{len(messages)} mails i indbakken")
     counts = {"paa_sag": 0, "afvist": 0, "ignoreret": 0, "sprunget_over": 0}
 
     for head in messages:
@@ -204,7 +207,7 @@ def _poll(oc, client: Client) -> None:
         match = classify(head, config.MAILBOX)
 
         if match.strategy == "ignorer":
-            oc.log_info(f"Ignorerer: {match.reason}")
+            # oc.log_info(f"Ignorerer: {match.reason}")
             box.move(gid, ignored)
             counts["ignoreret"] += 1
             continue
@@ -263,8 +266,8 @@ def _poll(oc, client: Client) -> None:
             oc.log_info(f"Uventet svar fra KontAKT: {answer!r}")
             counts["sprunget_over"] += 1
 
-    oc.log_info("Postkassen gennemgået: "
-                + ", ".join(f"{k}={v}" for k, v in counts.items()))
+    # oc.log_info("Postkassen gennemgået: "
+    #             + ", ".join(f"{k}={v}" for k, v in counts.items()))
 
 
 def _upload_attachments(oc, client: Client, box, gid: str, answer: dict) -> None:
@@ -287,7 +290,7 @@ def _upload_attachments(oc, client: Client, box, gid: str, answer: dict) -> None
         try:
             data = box.attachment_bytes(gid, graph_id)
             if not data:
-                oc.log_info(f"Vedhæftning {kontakt_id} var tom - springer over")
+                # oc.log_info(f"Vedhæftning {kontakt_id} var tom - springer over")
                 continue
             r = client.kontakt.post(
                 f"{client.kontakt_base}/api/v1/cases/{case_id}/emails/{email_id}"
@@ -332,12 +335,12 @@ def _notify(oc, answer: dict) -> None:
     Kept as the one place that would change if notifications ever move out to the
     robot, so the decision is visible rather than absent.
     """
-    recipients = answer.get("notify") or []
-    if recipients:
-        oc.log_info(f"KontAKT orienterer {', '.join(recipients)}")
-    else:
-        oc.log_info("Ingen at orientere - sagen har hverken sagsbehandler "
-                    "eller teampostkasse")
+    # recipients = answer.get("notify") or []
+    # if recipients:
+    #     oc.log_info(f"KontAKT orienterer {', '.join(recipients)}")
+    # else:
+    #     oc.log_info("Ingen at orientere - sagen har hverken sagsbehandler "
+    #                 "eller teampostkasse")
 
 
 def _address(person: dict | None) -> str:
