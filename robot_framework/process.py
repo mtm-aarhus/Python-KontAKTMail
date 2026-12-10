@@ -320,10 +320,14 @@ def _autoreply(oc, client: Client, answer: dict, original: dict) -> None:
     # one: their autoresponder's answer arrives carrying its OWN Auto-Submitted,
     # and should_ignore drops it. So a loop still cannot get going - we simply
     # cannot ask the other end to be polite in advance.
+    # HTML, når KontAKT sender den med (2026-12-10): så er adressen i autosvaret
+    # et link, og Safelinks skriver den ikke ud som fem linjer tekst.
+    html = answer.get("body_html") or ""
     client.box.send(
         to=answer["to"],
         subject=answer["subject"],
-        body=answer["body"],
+        body=html or answer["body"],
+        html=bool(html),
         in_reply_to=original.get("internetMessageId"),
         headers={"X-Auto-Response-Suppress": "All"},
     )
